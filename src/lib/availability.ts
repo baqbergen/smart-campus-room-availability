@@ -47,7 +47,7 @@ export function checkAvailability(params: {
   if (end - start > MAX_BOOKING_MINUTES) {
     return {
       status: 'unavailable',
-      reason: `Bookings cannot exceed ${MAX_BOOKING_MINUTES} minutes (${MAX_BOOKING_MINUTES / 60} hours).`,
+      reason: `Bookings cannot exceed ${MAX_BOOKING_MINUTES} minutes (${MAX_BOOKING_MINUTES / 60} hours). Requested duration: ${end - start} minutes. Please shorten your time slot.`,
     };
   }
 
