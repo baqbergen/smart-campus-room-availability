@@ -144,13 +144,28 @@ describe('checkAvailability', () => {
     }
   });
 
-  it('T20: max-duration message reflects MAX_BOOKING_MINUTES rather than an independent hardcoded value', () => {
+  it('T20: max-duration message reflects MAX_BOOKING_MINUTES and the requested duration', () => {
     const result = check(720, 720 + MAX_BOOKING_MINUTES + 1);
     expect(result.status).toBe('unavailable');
     if (result.status === 'unavailable') {
       expect(result.reason).toBe(
-        `Bookings cannot exceed ${MAX_BOOKING_MINUTES} minutes (${MAX_BOOKING_MINUTES / 60} hours).`,
+        `Bookings cannot exceed ${MAX_BOOKING_MINUTES} minutes (${MAX_BOOKING_MINUTES / 60} hours). ` +
+          `Requested duration: ${MAX_BOOKING_MINUTES + 1} minutes. Please shorten your time slot.`,
       );
     }
+  });
+
+  it('T21: 11:00–13:01 (121 minutes) → Unavailable with max and requested duration in message', () => {
+    const result = check(660, 781);
+    expect(result.status).toBe('unavailable');
+    if (result.status === 'unavailable') {
+      expect(result.reason).toContain(`cannot exceed ${MAX_BOOKING_MINUTES} minutes`);
+      expect(result.reason).toContain('Requested duration: 121 minutes');
+      expect(result.reason).toContain('Please shorten your time slot');
+    }
+  });
+
+  it('T22: 11:00–13:00 (exactly 120 minutes, unblocked, non-overlapping) → Available', () => {
+    expect(check(660, 780)).toEqual({ status: 'available' });
   });
 });
